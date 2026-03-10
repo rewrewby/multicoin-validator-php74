@@ -12,6 +12,18 @@ use Multicoin\AddressValidator\Contracts\ValidatorInterface;
  */
 class Currency implements CurrencyInterface
 {
+    /** @var string */
+    private string $name;
+
+    /** @var string */
+    private string $symbol;
+
+    /** @var ValidatorInterface */
+    private ValidatorInterface $validator;
+
+    /** @var array<string, mixed> */
+    private array $config;
+
     /**
      * @param string $name
      * @param string $symbol
@@ -19,11 +31,15 @@ class Currency implements CurrencyInterface
      * @param array<string, mixed> $config
      */
     public function __construct(
-        private readonly string $name,
-        private readonly string $symbol,
-        private readonly ValidatorInterface $validator,
-        private readonly array $config = []
+        string $name,
+        string $symbol,
+        ValidatorInterface $validator,
+        array $config = []
     ) {
+        $this->name = $name;
+        $this->symbol = $symbol;
+        $this->validator = $validator;
+        $this->config = $config;
     }
 
     /**

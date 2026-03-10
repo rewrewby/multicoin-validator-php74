@@ -33,7 +33,7 @@ abstract class AbstractValidator implements ValidatorInterface
      * @param mixed $default
      * @return mixed
      */
-    protected function getConfig(string $key, mixed $default = null): mixed
+    protected function getConfig(string $key, $default = null)
     {
         return $this->config[$key] ?? $default;
     }

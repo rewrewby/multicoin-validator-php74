@@ -46,7 +46,7 @@ class BitcoinCashValidator extends AbstractValidator
     private function isCashAddr(string $address): bool
     {
         return strpos($address, ':') !== false || 
-               (strlen($address) === 42 && (str_starts_with($address, 'q') || str_starts_with($address, 'p')));
+               (strlen($address) === 42 && (substr($address, 0, 1) === 'q' || substr($address, 0, 1) === 'p'));
     }
 
     /**
@@ -134,7 +134,7 @@ class BitcoinCashValidator extends AbstractValidator
         // This is a simplified validation
         // Full implementation would need the complete polymod checksum algorithm
         return strlen($payload) === 42 && 
-               (str_starts_with($payload, 'q') || str_starts_with($payload, 'p'));
+               (substr($payload, 0, 1) === 'q' || substr($payload, 0, 1) === 'p');
     }
 
     /**

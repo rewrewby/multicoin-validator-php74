@@ -22,7 +22,7 @@ class TronValidator extends AbstractValidator
         }
 
         // Tron addresses start with 'T' and are 34 characters long
-        if (strlen($address) !== 34 || !str_starts_with($address, 'T')) {
+        if (strlen($address) !== 34 || !substr($address, 0, 1) === 'T') {
             return false;
         }
 

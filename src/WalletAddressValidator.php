@@ -14,9 +14,12 @@ class WalletAddressValidator
 {
     private const DEFAULT_CURRENCY = 'bitcoin';
 
-    public function __construct(
-        private readonly CurrencyRegistryInterface $currencyRegistry
-    ) {
+    /** @var CurrencyRegistryInterface */
+    private CurrencyRegistryInterface $currencyRegistry;
+
+    public function __construct(CurrencyRegistryInterface $currencyRegistry)
+    {
+        $this->currencyRegistry = $currencyRegistry;
     }
 
     /**
