@@ -82,14 +82,16 @@ class BitcoinValidator extends AbstractValidator
             return null;
         }
 
-        // Check length - standard Bitcoin-style addresses should be 25 bytes
-        if (strlen($decoded) !== 25) {
+        // A version, a 20-byte hash and a 4-byte checksum: 25 bytes for Bitcoin and its kin, whose version is
+        // one byte. Zcash's version is two bytes, so its t-addresses are 26 ('expectedLength' in its config).
+        $expectedLength = (int) $this->getConfig('expectedLength', 25);
+        if ($expectedLength < 25 || strlen($decoded) !== $expectedLength) {
             return null;
         }
 
         // All Bitcoin-derived currencies use the same double SHA-256 checksum algorithm
-        // Validate checksum strictly for Bitcoin, Dogecoin, Litecoin, etc.
-        if (!Base58::validateBitcoinChecksum($address)) {
+        // Validate checksum strictly for Bitcoin, Dogecoin, Litecoin, Zcash, etc.
+        if (!Base58::hasValidChecksum($decoded)) {
             return null;
         }
 
@@ -100,8 +102,8 @@ class BitcoinValidator extends AbstractValidator
             }
         }
 
-        // Get the version byte (first byte) - convert to lowercase for consistency
-        return strtolower(CryptoUtils::toHex(substr($decoded, 0, 1)));
+        // Get the version bytes (all before the hash) - convert to lowercase for consistency
+        return strtolower(CryptoUtils::toHex(substr($decoded, 0, $expectedLength - 24)));
     }
 
     /**

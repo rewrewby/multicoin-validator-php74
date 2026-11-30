@@ -715,6 +715,59 @@ class AllCoinsValidationTest extends TestCase
     /**
      * Test cross-currency validation (addresses should not validate for wrong currencies)
      */
+    /**
+     * Test ZEC (Zcash) transparent addresses: base58check with a two-byte version, 26 bytes
+     */
+    public function testZcashAddresses(): void
+    {
+        $validAddresses = [
+            // P2PKH (t1)
+            't1fmcRCyteET7brddDxxDTEkYoFwGyYJmZv',
+            't1bb9BshfXsWrSeGfCt59Z9musJbjJMcyyC',
+
+            // P2SH (t3)
+            't3Vz22vK5z2LcKEdg16Yv4FFneEL1zg9ojd'
+        ];
+
+        $invalidAddresses = [
+            't1fmcRCyteET7brddDxxDTEkYoFwGyYJmZw', // Invalid checksum
+            't3Vz22vK5z2LcKEdg16Yv4FFneEL1zg9oje', // Invalid checksum
+            't1fmcRCyteET7brddDxxDTEkYoFwGyYJmZ', // Cut short
+            't1fmcRCyteET7brddDxxDTEkYoFwGyYJmZvv', // One character too many
+            't2fmcRCyteET7brddDxxDTEkYoFwGyYJmZv', // Changed version
+            'tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU', // Testnet
+            '1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2', // Bitcoin
+            '0x742d35Cc6339C4532CE58b5D3Ea8d5A8d6F6395C', // Ethereum
+            ''
+        ];
+
+        foreach ($validAddresses as $address) {
+            $this->assertTrue(
+                $this->validator->validate($address, 'zec'),
+                "ZEC address {$address} should be valid"
+            );
+        }
+
+        foreach ($invalidAddresses as $address) {
+            $this->assertFalse(
+                $this->validator->validate($address, 'zec'),
+                "ZEC address {$address} should be invalid"
+            );
+        }
+
+        // A t-address is 26 bytes: no currency with one-byte versions takes it
+        foreach (['btc', 'bch', 'bsv', 'ltc', 'doge', 'dash'] as $currency) {
+            $this->assertFalse(
+                $this->validator->validate('t1fmcRCyteET7brddDxxDTEkYoFwGyYJmZv', $currency),
+                "ZEC address should be invalid for {$currency}"
+            );
+        }
+
+        // Testnet addresses on the testnet only
+        $this->assertTrue($this->validator->validate('tmEZhbWHTpdKMw5it8YDspUXSMGQyFwovpU', 'zec', ['networkType' => 'testnet']));
+        $this->assertFalse($this->validator->validate('t1fmcRCyteET7brddDxxDTEkYoFwGyYJmZv', 'zec', ['networkType' => 'testnet']));
+    }
+
     public function testCrossCurrencyValidation(): void
     {
         $testCases = [
@@ -752,7 +805,7 @@ class AllCoinsValidationTest extends TestCase
      */
     public function testAllCurrenciesSupported(): void
     {
-        $requiredCurrencies = ['ada', 'btc', 'dai', 'doge', 'dot', 'eth', 'ltc', 'matic', 'sol', 'trx', 'usdc', 'usdt', 'xrp', 'shib', 'trump', 'pengu', 'bonk', 'jup', 'pump'];
+        $requiredCurrencies = ['ada', 'btc', 'dai', 'doge', 'dot', 'eth', 'ltc', 'matic', 'sol', 'trx', 'usdc', 'usdt', 'xrp', 'shib', 'trump', 'pengu', 'bonk', 'jup', 'pump', 'zec'];
         
         foreach ($requiredCurrencies as $currency) {
             $this->assertTrue(

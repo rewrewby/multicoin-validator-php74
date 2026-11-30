@@ -76,4 +76,31 @@ class Base58Test extends TestCase
         $this->assertNotNull($result);
         $this->assertEquals("\x00\x00", substr($result, 0, 2));
     }
+
+    public function testHasValidChecksumAtAnyLength(): void
+    {
+        // Bitcoin: 25 bytes, one-byte version
+        $bitcoin = Base58::decode('1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2');
+        $this->assertSame(25, strlen($bitcoin));
+        $this->assertTrue(Base58::hasValidChecksum($bitcoin));
+
+        // Zcash t-address: 26 bytes, two-byte version
+        $zcash = Base58::decode('t1fmcRCyteET7brddDxxDTEkYoFwGyYJmZv');
+        $this->assertSame(26, strlen($zcash));
+        $this->assertTrue(Base58::hasValidChecksum($zcash));
+
+        // One bit off in the payload or in the checksum
+        $this->assertFalse(Base58::hasValidChecksum(substr($zcash, 0, 5) . chr(ord($zcash[5]) ^ 1) . substr($zcash, 6)));
+        $this->assertFalse(Base58::hasValidChecksum(substr($zcash, 0, -1) . chr(ord(substr($zcash, -1)) ^ 1)));
+
+        // Nothing but a checksum, or less
+        $this->assertFalse(Base58::hasValidChecksum(''));
+        $this->assertFalse(Base58::hasValidChecksum(substr($zcash, -4)));
+    }
+
+    public function testValidateBitcoinChecksumStaysAt25Bytes(): void
+    {
+        $this->assertTrue(Base58::validateBitcoinChecksum('1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2'));
+        $this->assertFalse(Base58::validateBitcoinChecksum('t1fmcRCyteET7brddDxxDTEkYoFwGyYJmZv'));
+    }
 }

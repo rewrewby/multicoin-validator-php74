@@ -129,13 +129,26 @@ class Base58
             return false;
         }
 
-        $payload = substr($decoded, 0, 21);
-        $checksum = substr($decoded, 21, 4);
+        return self::hasValidChecksum($decoded);
+    }
 
-        $hash = hash('sha256', $payload, true);
-        $hash = hash('sha256', $hash, true);
-        $expectedChecksum = substr($hash, 0, 4);
+    /**
+     * Whether decoded base58check data ends in the right checksum: the first 4 bytes of the double SHA-256
+     * of everything before them. Any length: a Zcash t-address is 26 bytes, its version two bytes long.
+     *
+     * @param string $decoded Binary data, as decode() returns it
+     * @return bool
+     */
+    public static function hasValidChecksum(string $decoded): bool
+    {
+        if (strlen($decoded) <= 4) {
+            return false;
+        }
 
-        return $checksum === $expectedChecksum;
+        $payload = substr($decoded, 0, -4);
+        $checksum = substr($decoded, -4);
+        $expectedChecksum = substr(hash('sha256', hash('sha256', $payload, true), true), 0, 4);
+
+        return hash_equals($expectedChecksum, $checksum);
     }
 }
